@@ -127,10 +127,10 @@ def get_controller(device_serial=None, ip=None):
 def status(device, ip, json_output):
     """Show current device state."""
     controller = get_controller(device, ip)
-    
+
     try:
         state = controller.get_status()
-        
+
         if json_output:
             click.echo(json.dumps(state, indent=2))
         else:
@@ -138,6 +138,65 @@ def status(device, ip, json_output):
             for key, val in state.items():
                 if val is not None:
                     click.echo(f"  {key}: {val}")
+    finally:
+        controller.disconnect()
+
+
+@cli.command()
+@click.option("--device", help="Device serial")
+@click.option("--ip", required=True, help="Device IP address")
+@click.option("--json", "json_output", is_flag=True, help="JSON output")
+def air_quality(device, ip, json_output):
+    """Show air quality metrics (PM2.5, PM10, VOC, NO2, filters)."""
+    controller = get_controller(device, ip)
+
+    try:
+        quality = controller.get_air_quality()
+
+        if json_output:
+            click.echo(json.dumps(quality, indent=2))
+        else:
+            click.echo("Air Quality Metrics:\n")
+
+            # Particulate matter
+            if quality.get("pm2_5") is not None:
+                pm25 = quality["pm2_5"]
+                level = "Good" if pm25 <= 12 else "Moderate" if pm25 <= 35 else "Unhealthy" if pm25 <= 55 else "Very Unhealthy"
+                click.echo(f"  PM2.5: {pm25} µg/m³ ({level})")
+
+            if quality.get("pm10") is not None:
+                pm10 = quality["pm10"]
+                level = "Good" if pm10 <= 54 else "Moderate" if pm10 <= 154 else "Unhealthy" if pm10 <= 254 else "Very Unhealthy"
+                click.echo(f"  PM10:  {pm10} µg/m³ ({level})")
+
+            # VOC and NO2 indices
+            if quality.get("voc_index") is not None:
+                click.echo(f"  VOC Index: {quality['voc_index']}")
+
+            if quality.get("no2_index") is not None:
+                click.echo(f"  NO2 Index: {quality['no2_index']}")
+
+            # Environmental
+            click.echo()
+            if quality.get("temperature") is not None:
+                click.echo(f"  Temperature: {quality['temperature']}°C")
+
+            if quality.get("humidity") is not None:
+                click.echo(f"  Humidity: {quality['humidity']}%")
+
+            # Filter status
+            if quality.get("hepa_filter_life") is not None or quality.get("carbon_filter_life") is not None:
+                click.echo("\nFilter Status:")
+
+                if quality.get("hepa_filter_life") is not None:
+                    hepa = quality["hepa_filter_life"]
+                    status = "Good" if hepa > 50 else "Replace Soon" if hepa > 20 else "Replace Now"
+                    click.echo(f"  HEPA Filter: {hepa}% ({status})")
+
+                if quality.get("carbon_filter_life") is not None:
+                    carbon = quality["carbon_filter_life"]
+                    status = "Good" if carbon > 50 else "Replace Soon" if carbon > 20 else "Replace Now"
+                    click.echo(f"  Carbon Filter: {carbon}% ({status})")
     finally:
         controller.disconnect()
 

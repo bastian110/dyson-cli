@@ -43,6 +43,54 @@ class DysonController:
             "humidity": self.device.humidity if hasattr(self.device, 'humidity') else None,
         }
 
+    def get_air_quality(self) -> dict:
+        """Get air quality metrics."""
+        quality = {}
+
+        # PM2.5 and PM10 (particulate matter in µg/m³)
+        if hasattr(self.device, 'particulate_matter_2_5'):
+            pm25 = self.device.particulate_matter_2_5
+            quality["pm2_5"] = pm25 if isinstance(pm25, (int, float)) and pm25 >= 0 else None
+
+        if hasattr(self.device, 'particulate_matter_10'):
+            pm10 = self.device.particulate_matter_10
+            quality["pm10"] = pm10 if isinstance(pm10, (int, float)) and pm10 >= 0 else None
+
+        # VOC index (Volatile Organic Compounds)
+        if hasattr(self.device, 'volatile_organic_compounds'):
+            voc = self.device.volatile_organic_compounds
+            quality["voc_index"] = voc if isinstance(voc, (int, float)) and voc >= 0 else None
+
+        # NO2 index (Nitrogen Dioxide)
+        if hasattr(self.device, 'nitrogen_dioxide'):
+            no2 = self.device.nitrogen_dioxide
+            quality["no2_index"] = no2 if isinstance(no2, (int, float)) and no2 >= 0 else None
+
+        # Filter life (percentage remaining)
+        if hasattr(self.device, 'carbon_filter_life'):
+            quality["carbon_filter_life"] = self.device.carbon_filter_life
+
+        if hasattr(self.device, 'hepa_filter_life'):
+            quality["hepa_filter_life"] = self.device.hepa_filter_life
+
+        # Environmental sensors
+        if hasattr(self.device, 'temperature'):
+            temp = self.device.temperature
+            if isinstance(temp, (int, float)) and temp is not None:
+                # Convert from Kelvin to Celsius if needed
+                if temp > 100:  # Assume Kelvin if > 100
+                    quality["temperature"] = round(temp - 273.15, 1)
+                else:
+                    quality["temperature"] = temp
+            else:
+                quality["temperature"] = None
+
+        if hasattr(self.device, 'humidity'):
+            hum = self.device.humidity
+            quality["humidity"] = hum if isinstance(hum, (int, float)) else None
+
+        return quality
+
     def power_on(self):
         """Turn device on."""
         self.device.turn_on()

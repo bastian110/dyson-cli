@@ -74,7 +74,9 @@ dyson-cli status --ip 192.168.1.100 --json
 |---------|-------------|
 | `auth login` | Login to Dyson cloud |
 | `devices` | List discovered devices |
+| `discover` | Scan network for Dyson devices |
 | `status` | Show current device state |
+| `air-quality` | Show air quality metrics (PM2.5, PM10, VOC, NO2, filters) |
 | `power {on\|off}` | Toggle power |
 | `fan 0-10` | Set fan speed |
 | `heat {on\|off}` | Toggle heating |
@@ -109,6 +111,12 @@ dyson-cli heat on --ip 192.168.1.100
 dyson-cli temp 21 --ip 192.168.1.100
 dyson-cli fan 3 --ip 192.168.1.100
 
+# Check air quality
+dyson-cli air-quality --ip 192.168.1.100
+
+# Air quality with JSON
+dyson-cli air-quality --ip 192.168.1.100 --json | jq '.pm2_5'
+
 # Night routine
 dyson-cli night-mode on --ip 192.168.1.100
 dyson-cli fan 2 --ip 192.168.1.100
@@ -137,12 +145,13 @@ Built with:
 
 ## Roadmap
 
-- [ ] Auto-discovery via zeroconf
-- [ ] Live `watch` command
-- [ ] Air quality monitoring
-- [ ] Filter status/alerts
+- [x] Auto-discovery via zeroconf
+- [x] Air quality monitoring (PM2.5, PM10, VOC, NO2)
+- [x] Filter status/alerts
+- [ ] Live `watch` command with continuous updates
 - [ ] Batch operations
 - [ ] Shell completion
+- [ ] Historical air quality logging
 
 ## Sources
 
