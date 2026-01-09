@@ -1,0 +1,20 @@
+[project]
+name = "dyson-cli"
+version = "0.1.0"
+description = "Control Dyson Hot+Cool fan/heater/purifier from terminal"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "click>=8.3.1",
+    "libdyson-neon>=1.6.0",
+]
+
+[project.scripts]
+dyson-cli = "dyson_cli.cli:cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+package = true

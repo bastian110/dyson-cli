@@ -1,0 +1,4 @@
+#!/bin/bash
+# Wrapper script for dyson-cli
+cd "$(dirname "$0")"
+uv run dyson-cli "$@"
